@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoT Team | Вопрос 3 - Площадь помещения</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --background: #0a0a1a;
+            --background-dark: #050510;
+            --cyan: #00d4ff;
+            --cyan-glow: rgba(0, 212, 255, 0.4);
+            --blue: #0070f3;
+            --font-main: 'Montserrat', sans-serif;
+            --font-title: 'Orbitron', monospace;
+        }
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background) 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+        }
+        body.quiz-ready { opacity: 1; }
+        .bg-animation { position: fixed; inset: 0; z-index: 0; }
+        .cyber-grid {
+            position: absolute;
+            width: 200%; height: 200%;
+            top: -50%; left: -50%;
+            background-image:
+                linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 10s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); opacity: 0.3; }
+            50% { transform: translateY(-40px); opacity: 0.55; }
+        }
+        .quiz-container {
+            position: relative;
+            z-index: 10;
+            max-width: 720px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            animation: slideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            display: none;
+        }
+        body.quiz-ready .quiz-container { display: block; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .quiz-top { margin-bottom: 1.5rem; }
+        .step-pills {
+            display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-bottom: 1rem;
+        }
+        .step-pill {
+            width: 2.25rem; height: 2.25rem; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-title); font-size: 0.75rem; font-weight: 700;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            background: rgba(0, 0, 0, 0.35);
+            color: #94a3b8;
+            transition: transform 0.35s, box-shadow 0.35s;
+        }
+        .step-pill.done { background: rgba(0, 212, 255, 0.15); color: var(--cyan); border-color: var(--cyan); }
+        .step-pill.current {
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: #fff; border-color: transparent;
+            box-shadow: 0 0 22px var(--cyan-glow);
+            transform: scale(1.08);
+        }
+        .progress-bar-wrap {
+            background: rgba(255, 255, 255, 0.08);
+            height: 10px; border-radius: 999px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            border-radius: 999px;
+            transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 14px var(--cyan-glow);
+        }
+        .progress-meta {
+            display: flex; justify-content: space-between; margin-top: 0.6rem;
+            font-family: var(--font-title); font-size: 0.78rem; color: #9ca3af;
+        }
+        .progress-pct { color: var(--cyan); font-weight: 700; }
+        h2 {
+            font-size: 1.55rem; margin-bottom: 1.5rem; font-family: var(--font-title);
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .manual-input-container {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .manual-input-container:focus-within {
+            border-color: var(--cyan);
+            box-shadow: 0 0 22px var(--cyan-glow);
+        }
+        .manual-label { font-size: 0.8rem; color: #9ca3af; margin-bottom: 0.5rem; display: block; text-align: left; }
+        .manual-label i { color: var(--cyan); margin-right: 0.3rem; }
+        .area-input-wrapper { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+        .area-input {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cyan);
+            text-align: center;
+            width: 150px;
+            font-family: var(--font-title);
+            transition: all 0.3s;
+        }
+        .area-input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px var(--cyan-glow);
+        }
+        .area-unit { font-size: 1.2rem; color: #9ca3af; font-weight: 500; }
+        .input-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.5rem; text-align: left; }
+        .input-hint i { color: var(--cyan); font-size: 0.65rem; }
+        .slider-container { margin-top: 1rem; }
+        .slider-value {
+            font-size: 2rem; font-weight: 800; font-family: var(--font-title);
+            color: var(--cyan);
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 0 0 18px var(--cyan-glow);
+            transition: transform 0.2s;
+        }
+        .slider-value.pop { animation: pop 0.35s ease; }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        input[type="range"] {
+            width: 100%; height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px; height: 26px;
+            background: var(--cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--cyan-glow);
+            border: 2px solid white;
+        }
+        .range-labels {
+            display: flex; justify-content: space-between; margin-top: 0.5rem;
+            color: #9ca3af; font-size: 0.72rem;
+        }
+        .nav-buttons { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+        button {
+            padding: 0.8rem 2rem; border: none; border-radius: 0.8rem;
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            font-family: var(--font-main); display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-next { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: white; }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 0 28px var(--cyan-glow); }
+        .btn-back { background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid rgba(0, 212, 255, 0.3); }
+        .btn-back:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+        .error-message { color: #ef4444; font-size: 0.75rem; margin-top: 0.5rem; text-align: left; min-height: 1.2em; }
+        @media (max-width: 768px) {
+            .quiz-container { padding: 1.35rem; }
+            h2 { font-size: 1.2rem; }
+            .area-input { width: 120px; font-size: 1.2rem; }
+            .slider-value { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="cyber-grid"></div>
+        <div class="floating-orb" style="top: 20%; left: 10%; width: 300px; height: 300px; background: radial-gradient(circle, var(--cyan-glow) 0%, transparent 70%);"></div>
+        <div class="floating-orb" style="bottom: 20%; right: 10%; width: 250px; height: 250px; background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%); animation-delay: 2s;"></div>
+    </div>
+
+    <div class="quiz-container" id="quizBox">
+        <div class="quiz-top" id="quizTop"></div>
+        <h2><i class="fas fa-chart-line" style="margin-right:0.5rem;"></i> Укажите примерную площадь помещения</h2>
+        <div class="manual-input-container">
+            <span class="manual-label"><i class="fas fa-pen"></i> Ввести вручную</span>
+            <div class="area-input-wrapper">
+                <input type="number" id="manualArea" class="area-input" value="60" step="1" min="20" max="300" inputmode="numeric">
+                <span class="area-unit">м²</span>
+            </div>
+            <div class="input-hint">
+                <i class="fas fa-info-circle"></i> Целое число от 20 до 300 м²
+            </div>
+            <div id="manualError" class="error-message"></div>
+        </div>
+        <div class="slider-container">
+            <div class="slider-value" id="sliderValue">60 м²</div>
+            <input type="range" id="areaSlider" min="20" max="300" step="5" value="60">
+            <div class="range-labels">
+                <span>20 м²</span>
+                <span>100 м²</span>
+                <span>200 м²</span>
+                <span>300 м²</span>
+            </div>
+            <div class="input-hint" style="margin-top: 0.8rem; text-align: center;">
+                <i class="fas fa-arrows-up-down"></i> Ползунок с шагом 5 м²; вручную можно ввести любое целое от 20 до 300
+            </div>
+        </div>
+        <div class="nav-buttons">
+            <button type="button" class="btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> Назад</button>
+            <button type="button" class="btn-next" onclick="nextStep()">Далее <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL = 6, CURRENT = 3;
+        const MIN_A = 20, MAX_A = 300;
+
+        function progressHtml() {
+            const pct = Math.round((CURRENT / TOTAL) * 100);
+            let pills = '';
+            for (let i = 1; i <= TOTAL; i++) {
+                let cls = 'step-pill';
+                if (i < CURRENT) cls += ' done';
+                if (i === CURRENT) cls += ' current';
+                pills += `<div class="${cls}">${i}</div>`;
+            }
+            return `
+                <div class="step-pills">${pills}</div>
+                <div class="progress-bar-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div class="progress-meta">
+                    <span><i class="fas fa-layer-group"></i> Вопрос ${CURRENT} из ${TOTAL}</span>
+                    <span class="progress-pct">${pct}%</span>
+                </div>`;
+        }
+
+        function clampArea(n) {
+            let v = parseInt(String(n), 10);
+            if (isNaN(v)) return MIN_A;
+            return Math.min(MAX_A, Math.max(MIN_A, v));
+        }
+
+        /** Ближайшее к n значение на шкале ползунка (кратно 5, в пределах 20–300). */
+        function snapSliderStep(n) {
+            const v = clampArea(n);
+            return Math.round(v / 5) * 5;
+        }
+
+        (async function init() {
+            const t = localStorage.getItem('token');
+            if (!t) { window.location.href = '/'; return; }
+            try {
+                const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + t } });
+                if (!r.ok) { localStorage.removeItem('token'); window.location.href = '/'; return; }
+            } catch (e) { window.location.href = '/'; return; }
+            document.getElementById('quizTop').innerHTML = progressHtml();
+            document.body.classList.add('quiz-ready');
+
+            const slider = document.getElementById('areaSlider');
+            const sliderValue = document.getElementById('sliderValue');
+            const manualInput = document.getElementById('manualArea');
+            const manualError = document.getElementById('manualError');
+
+            let stored = parseInt(localStorage.getItem('area'), 10);
+            let currentArea = clampArea(isNaN(stored) ? 60 : stored);
+            localStorage.setItem('area', String(currentArea));
+
+            slider.value = String(snapSliderStep(currentArea));
+            manualInput.value = currentArea;
+            sliderValue.textContent = currentArea + ' м²';
+
+            function flashValue() {
+                sliderValue.classList.remove('pop');
+                void sliderValue.offsetWidth;
+                sliderValue.classList.add('pop');
+            }
+
+            function setFromSlider(val) {
+                currentArea = clampArea(val);
+                localStorage.setItem('area', String(currentArea));
+                slider.value = String(snapSliderStep(currentArea));
+                manualInput.value = currentArea;
+                sliderValue.textContent = currentArea + ' м²';
+                manualError.textContent = '';
+                flashValue();
+            }
+
+            function setFromManual(raw) {
+                if (raw === '' || raw === '-') {
+                    manualError.textContent = '';
+                    return;
+                }
+                const s = String(raw).trim();
+                if (s.includes('.') || s.includes(',')) {
+                    manualError.textContent = 'Введите целое число';
+                    return;
+                }
+                let v = parseInt(s, 10);
+                if (isNaN(v)) {
+                    manualError.textContent = 'Введите корректное число';
+                    return;
+                }
+                if (v < MIN_A || v > MAX_A) {
+                    manualError.textContent = `Допустимо от ${MIN_A} до ${MAX_A} м²`;
+                    v = clampArea(v);
+                } else {
+                    manualError.textContent = '';
+                }
+                currentArea = v;
+                localStorage.setItem('area', String(currentArea));
+                slider.value = String(snapSliderStep(currentArea));
+                manualInput.value = currentArea;
+                sliderValue.textContent = currentArea + ' м²';
+                flashValue();
+            }
+
+            manualInput.addEventListener('input', (e) => setFromManual(e.target.value));
+            manualInput.addEventListener('blur', () => {
+                let v = clampArea(manualInput.value);
+                currentArea = v;
+                manualInput.value = v;
+                slider.value = String(snapSliderStep(v));
+                localStorage.setItem('area', String(v));
+                sliderValue.textContent = v + ' м²';
+                manualError.textContent = '';
+            });
+            slider.addEventListener('input', (e) => setFromSlider(e.target.value));
+
+            window._nextStep3 = function nextStep() {
+                let v = clampArea(manualInput.value);
+                manualInput.value = v;
+                localStorage.setItem('area', String(v));
+                if (v < MIN_A || v > MAX_A) {
+                    manualError.textContent = `Укажите площадь от ${MIN_A} до ${MAX_A} м²`;
+                    return;
+                }
+                window.location.href = '/questions/4';
+            };
+            window._goBack3 = () => { window.location.href = '/questions/2'; };
+        })();
+
+        function nextStep() { if (window._nextStep3) window._nextStep3(); }
+        function goBack() { if (window._goBack3) window._goBack3(); }
+    </script>
+</body>
+</html>

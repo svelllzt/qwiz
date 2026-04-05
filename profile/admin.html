@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoT Team | Админ-панель</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --background: #0a0a1a; --background-dark: #050510; --cyan: #00d4ff;
+            --cyan-glow: rgba(0, 212, 255, 0.4); --blue: #0070f3;
+            --font-main: 'Montserrat', sans-serif; --font-title: 'Orbitron', monospace;
+        }
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background) 100%);
+            color: white; min-height: 100vh; position: relative;
+        }
+        .bg-animation { position: fixed; inset: 0; z-index: 0; }
+        .cyber-grid {
+            position: absolute; width: 200%; height: 200%; top: -50%; left: -50%;
+            background-image: linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px; animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove { 0% { transform: translate(0, 0); } 100% { transform: translate(50px, 50px); } }
+        .container { position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .logo {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 1rem;
+            padding: 0.6rem 1.2rem; display: flex; align-items: center; gap: 0.8rem;
+        }
+        .logo i { font-size: 28px; color: var(--cyan); }
+        .logo-text { font-size: 0.8rem; font-weight: 700; color: var(--cyan); letter-spacing: 2px; }
+        .logo-sub { font-size: 0.6rem; color: rgba(156, 163, 175, 0.6); letter-spacing: 1px; }
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.3);
+            color: white; padding: 0.6rem 1.2rem; border-radius: 0.8rem; cursor: pointer;
+            transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-back:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 1rem; padding: 1.2rem; text-align: center;
+        }
+        .stat-number { font-size: 2rem; font-weight: 800; font-family: var(--font-title); color: var(--cyan); }
+        .filters {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 1rem;
+            padding: 1.5rem; margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;
+        }
+        select, input {
+            padding: 0.6rem 1rem; background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 0.6rem;
+            color: white; font-family: inherit;
+        }
+        select:focus, input:focus { outline: none; border-color: var(--cyan); }
+        .btn-export {
+            background: linear-gradient(135deg, var(--blue), var(--cyan)); color: white;
+            border: none; padding: 0.6rem 1.2rem; border-radius: 0.6rem;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .table-wrapper {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 1rem; overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(0, 212, 255, 0.1); }
+        th { background: rgba(0, 212, 255, 0.1); font-weight: 600; color: var(--cyan); }
+        tr:hover { background: rgba(0, 212, 255, 0.05); }
+        .status-select {
+            padding: 0.45rem 0.65rem; background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 0.5rem;
+            color: white; width: 100%; max-width: 220px; min-width: 180px;
+        }
+        .role-select {
+            padding: 0.45rem 0.65rem; background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 0.5rem;
+            color: white; width: 100%; max-width: 180px; min-width: 140px;
+        }
+        .role-select:hover { border-color: var(--cyan); }
+        .actions-cell { vertical-align: middle; min-width: 200px; }
+        .badge {
+            padding: 0.35rem 0.75rem; border-radius: 2rem; font-size: 0.72rem;
+            font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; line-height: 1.2;
+        }
+        .status-pending { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .status-processing { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .status-approved { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .status-rejected { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .qa-section {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; animation: fadeUp 0.5s ease;
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .qa-section h3 { font-family: var(--font-title); color: var(--cyan); margin-bottom: 1rem; font-size: 1.1rem; }
+        .qa-block {
+            margin-bottom: 1.25rem; padding: 1rem; background: rgba(0, 0, 0, 0.25);
+            border-radius: 0.75rem; border: 1px solid rgba(0, 212, 255, 0.1);
+        }
+        .qa-block h4 { font-size: 0.85rem; color: #e2e8f0; margin-bottom: 0.6rem; }
+        .qa-row {
+            display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.78rem;
+            padding: 0.25rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .qa-row span:first-child { color: #9ca3af; }
+        .qa-row span:last-child { color: var(--cyan); font-weight: 600; }
+        .btn-json {
+            background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168, 85, 247, 0.5);
+            color: #c4b5fd; padding: 0.35rem 0.65rem; border-radius: 0.5rem; cursor: pointer;
+            font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.25s;
+        }
+        .btn-json:hover { background: rgba(168, 85, 247, 0.35); transform: translateY(-1px); }
+        .filter-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+        .login-overlay {
+            position: fixed; inset: 0; z-index: 2000; background: rgba(5, 5, 16, 0.92);
+            backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+        }
+        .login-overlay.hidden { display: none; }
+        .login-box {
+            width: 100%; max-width: 400px;
+            background: linear-gradient(135deg, rgba(20, 20, 40, 0.95), rgba(10, 10, 30, 0.95));
+            border: 1px solid rgba(0, 212, 255, 0.35); border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.15);
+        }
+        .login-box h2 { font-family: var(--font-title); margin-bottom: 1rem; color: var(--cyan); }
+        .login-box input {
+            width: 100%; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 0.65rem;
+            border: 1px solid rgba(0, 212, 255, 0.3); background: rgba(0, 0, 0, 0.45);
+            color: white; font-family: inherit;
+        }
+        .login-box button[type="submit"] {
+            width: 100%; padding: 0.85rem; border: none; border-radius: 0.65rem;
+            background: linear-gradient(135deg, var(--blue), var(--cyan)); color: white;
+            font-weight: 600; cursor: pointer; font-family: inherit;
+        }
+        .login-error { color: #f87171; font-size: 0.85rem; margin-bottom: 0.75rem; min-height: 1.2em; }
+        #adminApp { display: none; }
+        #adminApp.visible { display: block; }
+        .admin-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 0.55rem 1.25rem; border-radius: 0.65rem; border: 1px solid rgba(0, 212, 255, 0.3);
+            background: rgba(0, 0, 0, 0.35); color: #94a3b8; cursor: pointer;
+            font-family: inherit; font-weight: 600; transition: all 0.25s;
+        }
+        .tab-btn:hover { border-color: var(--cyan); color: #e2e8f0; }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 112, 243, 0.35), rgba(0, 212, 255, 0.25));
+            border-color: var(--cyan); color: white;
+        }
+        .tab-panel { display: none; margin-bottom: 2rem; }
+        .tab-panel.active { display: block; }
+        .notif-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        @media (min-width: 768px) { .notif-grid { grid-template-columns: 1fr 1fr; } }
+        .notif-block {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 1rem; padding: 1.5rem;
+        }
+        .notif-block h3 { font-family: var(--font-title); color: var(--cyan); margin-bottom: 0.8rem; font-size: 1rem; }
+        .notif-block p { color: #94a3b8; font-size: 0.82rem; margin-bottom: 1rem; line-height: 1.5; }
+        .notif-field { margin-bottom: 0.8rem; }
+        .notif-field label { display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.3rem; }
+        .notif-field input[type="text"],
+        .notif-field input[type="password"],
+        .notif-field input[type="email"],
+        .notif-field input[type="number"] {
+            width: 100%; padding: 0.6rem 0.8rem; background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 0.55rem;
+            color: #fff; font-family: inherit; font-size: 0.85rem; outline: none;
+        }
+        .notif-field input:focus { border-color: var(--cyan); }
+        .notif-actions { display: flex; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; align-items: center; }
+        .notif-msg { margin-top: 0.4rem; font-size: 0.8rem; min-height: 1.2em; }
+        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+        .status-dot.green { background: #22c55e; }
+        .status-dot.yellow { background: #f59e0b; }
+        .status-dot.gray { background: #6b7280; }
+        @media (max-width: 768px) { .container { padding: 1rem; } th, td { font-size: 0.75rem; padding: 0.5rem; } }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"><div class="cyber-grid"></div></div>
+
+    <div id="loginOverlay" class="login-overlay">
+        <form class="login-box" id="adminLoginForm">
+            <h2><i class="fas fa-shield-alt"></i> Вход администратора</h2>
+            <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:1rem;line-height:1.5;">Введите логин и пароль пользователя с ролью <code style="color:var(--cyan);">Администратор</code>.</p>
+            <div id="loginError" class="login-error"></div>
+            <input type="text" id="admUser" placeholder="Логин" autocomplete="username" required>
+            <input type="password" id="admPass" placeholder="Пароль" autocomplete="current-password" required>
+            <button type="submit">Войти</button>
+        </form>
+    </div>
+
+    <div class="container" id="adminApp">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-tank"></i>
+                <div><div class="logo-text">WOT</div><div class="logo-sub">Admin Panel</div></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;justify-content:flex-end;">
+                <div class="admin-tabs" style="margin:0;">
+                    <button type="button" class="tab-btn active" data-tab="submissions">Заявки</button>
+                    <button type="button" class="tab-btn" data-tab="users">Пользователи</button>
+                    <button type="button" class="tab-btn" data-tab="notifications">Уведомления</button>
+                </div>
+                <button type="button" class="btn-back" onclick="window.location.href='/'"><i class="fas fa-home"></i> На главную</button>
+                <button type="button" class="btn-back" id="adminLogout" style="border-color:rgba(248,113,113,0.5);color:#f87171;"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+            </div>
+        </div>
+
+        <div id="panelSubmissions" class="tab-panel active">
+            <div class="stats-grid" id="stats"></div>
+            <div class="qa-section" id="qaSection">
+                <h3><i class="fas fa-chart-pie"></i> Статистика ответов</h3>
+                <div id="qaStatsBody">Загрузка…</div>
+            </div>
+            <div class="filters">
+                <select id="statusFilter" onchange="filterSubmissions()">
+                    <option value="all">Все статусы</option>
+                    <option value="pending">На рассмотрении</option>
+                    <option value="processing">В обработке</option>
+                    <option value="approved">Одобрено</option>
+                    <option value="rejected">Отклонено</option>
+                </select>
+                <input type="text" id="searchFilter" placeholder="Поиск по имени или телефону" oninput="filterSubmissions()">
+                <div class="filter-actions">
+                    <button type="button" class="btn-export" onclick="exportAll('json')" style="background:linear-gradient(135deg,#6366f1,#a855f7);"><i class="fas fa-file-code"></i> Все заявки JSON</button>
+                    <button type="button" class="btn-export" onclick="exportAll('csv')" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4);"><i class="fas fa-file-csv"></i> Все заявки CSV</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Дата</th><th>Пользователь</th><th>Имя</th><th>Телефон</th><th>Тип</th><th>Площадь</th><th>Статус</th><th>JSON</th><th>Действие</th></tr>
+                    </thead>
+                    <tbody id="submissionsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panelUsers" class="tab-panel">
+            <h3 style="font-family:var(--font-title);color:var(--cyan);margin-bottom:1rem;"><i class="fas fa-users"></i> Пользователи</h3>
+            <div style="display:flex;gap:0.65rem;margin-bottom:1rem;flex-wrap:wrap;">
+                <input type="text" id="userSearch" placeholder="Поиск по ID, имени, телефону" oninput="loadUsers()" style="flex:1;min-width:200px;">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Логин</th><th>Email</th><th>Телефон</th><th>Роль</th><th>Пароль</th><th>Регистрация</th></tr>
+                    </thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panelNotifications" class="tab-panel">
+            <h3 style="font-family:var(--font-title);color:var(--cyan);margin-bottom:1.5rem;"><i class="fas fa-bell"></i> Уведомления</h3>
+            <div class="notif-grid">
+                <div class="notif-block">
+                    <h3><i class="fab fa-telegram"></i> Telegram</h3>
+                    <p>Уведомления о новых заявках в Telegram. Бот запускается вместе с сервером.</p>
+                    <div class="qa-block">
+                        <h4>ID администраторов</h4>
+                        <p style="font-size:0.75rem;color:#94a3b8;margin-bottom:0.5rem;">Telegram ID через запятую</p>
+                        <div class="notif-field">
+                            <input type="text" id="tgAdminIds" placeholder="123456789, 987654321">
+                        </div>
+                        <div class="notif-actions">
+                            <button type="button" class="btn-json" onclick="saveTgAdminIds()" style="border-color:rgba(34,197,94,0.5);color:#22c55e;"><i class="fas fa-save"></i> Сохранить</button>
+                        </div>
+                        <div id="tgSaveMsg" class="notif-msg"></div>
+                    </div>
+                    <div class="qa-block" style="margin-top:1rem;">
+                        <h4>Токен бота</h4>
+                        <p style="font-size:0.75rem;color:#94a3b8;margin-bottom:0.5rem;">Получите у @BotFather</p>
+                        <div class="notif-field">
+                            <input type="password" id="tgBotToken" placeholder="123456:ABC-DEF...">
+                        </div>
+                        <div class="notif-actions">
+                            <button type="button" class="btn-json" onclick="saveTgToken()" style="border-color:rgba(34,197,94,0.5);color:#22c55e;"><i class="fas fa-save"></i> Сохранить</button>
+                        </div>
+                        <div id="tgTokenMsg" class="notif-msg"></div>
+                    </div>
+                    <div class="qa-block" style="margin-top:1rem;">
+                        <h4>Статус</h4>
+                        <div id="tgBotStatus" style="font-size:0.85rem;color:#94a3b8;">Проверка…</div>
+                    </div>
+                </div>
+
+                <div class="notif-block">
+                    <h3><i class="fas fa-envelope"></i> SMTP</h3>
+                    <p>Email-уведомления: сброс пароля, изменение статуса заявки.</p>
+                    <div class="qa-block">
+                        <h4>Настройки сервера</h4>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:0.5rem;">
+                            <div class="notif-field"><label>Host</label><input type="text" id="smtpHost" placeholder="smtp.gmail.com"></div>
+                            <div class="notif-field"><label>Port</label><input type="number" id="smtpPort" placeholder="587"></div>
+                            <div class="notif-field"><label>Логин</label><input type="text" id="smtpLogin" placeholder="your@email.com"></div>
+                            <div class="notif-field"><label>Пароль</label><input type="password" id="smtpPassword" placeholder="••••••"></div>
+                            <div class="notif-field"><label>Имя отправителя</label><input type="text" id="smtpFromName" placeholder="WoT Team"></div>
+                            <div class="notif-field"><label>Email отправителя</label><input type="email" id="smtpFromEmail" placeholder="noreply@wot.team"></div>
+                        </div>
+                        <div style="margin-top:0.5rem;">
+                            <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:#94a3b8;">
+                                <input type="checkbox" id="smtpUseTls" checked> TLS
+                            </label>
+                        </div>
+                        <div class="notif-actions">
+                            <button type="button" class="btn-json" onclick="saveSmtpSettings()" style="border-color:rgba(34,197,94,0.5);color:#22c55e;"><i class="fas fa-save"></i> Сохранить</button>
+                            <button type="button" class="btn-json" onclick="testSmtp()" style="border-color:rgba(59,130,246,0.5);color:#3b82f6;"><i class="fas fa-paper-plane"></i> Тест</button>
+                        </div>
+                        <div id="smtpSaveMsg" class="notif-msg"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allSubmissions = [];
+        let pollTimer = null;
+
+        function getAdminToken() { return sessionStorage.getItem('adminToken'); }
+        function adminHeaders(json) {
+            const h = { Authorization: 'Bearer ' + getAdminToken() };
+            if (json) h['Content-Type'] = 'application/json';
+            return h;
+        }
+        function showApp(ok) {
+            document.getElementById('loginOverlay').classList.toggle('hidden', ok);
+            document.getElementById('adminApp').classList.toggle('visible', ok);
+        }
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const err = document.getElementById('loginError');
+            err.textContent = '';
+            const username = document.getElementById('admUser').value.trim();
+            const password = document.getElementById('admPass').value;
+            try {
+                const r = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await r.json().catch(() => ({}));
+                if (r.ok && data.token) {
+                    sessionStorage.setItem('adminToken', data.token);
+                    showApp(true);
+                    startPolling();
+                    loadSubmissions();
+                    loadUsers();
+                    loadNotificationSettings();
+                } else {
+                    err.textContent = data.detail || 'Неверный логин или пароль';
+                }
+            } catch (x) { err.textContent = 'Ошибка соединения'; }
+        });
+
+        document.getElementById('adminLogout').addEventListener('click', () => {
+            sessionStorage.removeItem('adminToken');
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = null;
+            showApp(false);
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+                document.getElementById('panelSubmissions').classList.toggle('active', tab === 'submissions');
+                document.getElementById('panelUsers').classList.toggle('active', tab === 'users');
+                document.getElementById('panelNotifications').classList.toggle('active', tab === 'notifications');
+                if (tab === 'users') loadUsers();
+                if (tab === 'notifications') loadNotificationSettings();
+            });
+        });
+
+        function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+        function escapeJs(s) { return (s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"'); }
+
+        async function downloadAuthed(url, fallbackName) {
+            try {
+                const r = await fetch(url, { headers: adminHeaders(false) });
+                if (!r.ok) { alert('Не удалось скачать файл.'); return; }
+                const blob = await r.blob();
+                let name = fallbackName;
+                const cd = r.headers.get('Content-Disposition');
+                if (cd) { const m = cd.match(/filename="?([^";]+)"?/i); if (m) name = m[1]; }
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob); a.download = name; a.click();
+                URL.revokeObjectURL(a.href);
+            } catch (x) { alert('Ошибка загрузки файла'); }
+        }
+
+        function exportAll(fmt) {
+            downloadAuthed('/api/admin/export-all-submissions?export_format=' + encodeURIComponent(fmt), 'all_submissions.' + (fmt === 'csv' ? 'csv' : 'json'));
+        }
+
+        async function loadQaStats() {
+            const el = document.getElementById('qaStatsBody');
+            try {
+                const r = await fetch('/api/admin/stats-aggregate', { headers: adminHeaders(false) });
+                if (!r.ok) throw new Error('stats');
+                const data = await r.json();
+                let html = '<p style="color:#94a3b8;font-size:0.85rem;margin-bottom:1rem;">Всего заявок: <strong style="color:var(--cyan);">' + data.total_submissions + '</strong></p>';
+                (data.question_answer_stats || []).forEach(block => {
+                    html += '<div class="qa-block"><h4>' + escapeHtml(block.question) + '</h4>';
+                    const ans = block.answers || {};
+                    if (typeof ans === 'object' && !Array.isArray(ans)) {
+                        Object.entries(ans).forEach(([k, v]) => {
+                            html += '<div class="qa-row"><span>' + escapeHtml(String(k)) + '</span><span>' + escapeHtml(String(v)) + '</span></div>';
+                        });
+                    }
+                    html += '</div>';
+                });
+                el.innerHTML = html;
+            } catch (e) { el.textContent = 'Не удалось загрузить статистику'; }
+        }
+
+        async function loadSubmissions() {
+            const response = await fetch('/api/submissions', { headers: adminHeaders(false) });
+            if (response.status === 401) { sessionStorage.removeItem('adminToken'); showApp(false); return; }
+            if (response.ok) {
+                allSubmissions = await response.json();
+                updateStats();
+                filterSubmissions();
+                loadQaStats();
+            }
+        }
+
+        function updateStats() {
+            const total = allSubmissions.length;
+            const pending = allSubmissions.filter(s => s.status === 'pending').length;
+            const processing = allSubmissions.filter(s => s.status === 'processing').length;
+            const approved = allSubmissions.filter(s => s.status === 'approved').length;
+            document.getElementById('stats').innerHTML =
+                '<div class="stat-card"><div class="stat-number">' + total + '</div><div>Всего</div></div>' +
+                '<div class="stat-card"><div class="stat-number">' + pending + '</div><div>На рассмотрении</div></div>' +
+                '<div class="stat-card"><div class="stat-number">' + processing + '</div><div>В обработке</div></div>' +
+                '<div class="stat-card"><div class="stat-number">' + approved + '</div><div>Одобрено</div></div>';
+        }
+
+        function filterSubmissions() {
+            const status = document.getElementById('statusFilter').value;
+            const search = document.getElementById('searchFilter').value.toLowerCase();
+            let filtered = allSubmissions;
+            if (status !== 'all') filtered = filtered.filter(s => s.status === status);
+            if (search) filtered = filtered.filter(s => (s.name && s.name.toLowerCase().includes(search)) || (s.phone && s.phone.includes(search)));
+            displaySubmissions(filtered);
+        }
+
+        function displaySubmissions(submissions) {
+            const tbody = document.getElementById('submissionsBody');
+            tbody.innerHTML = '';
+            const statusText = { pending: 'На рассмотрении', processing: 'В обработке', approved: 'Одобрено', rejected: 'Отклонено' };
+            submissions.forEach(sub => {
+                const row = tbody.insertRow();
+                const st = statusText[sub.status] || sub.status;
+                const statusClass = { pending: 'status-pending', processing: 'status-processing', approved: 'status-approved', rejected: 'status-rejected' }[sub.status] || '';
+                row.innerHTML =
+                    '<td>' + sub.id + '</td>' +
+                    '<td>' + new Date(sub.created_at).toLocaleDateString() + '</td>' +
+                    '<td>' + (sub.username || '-') + '</td>' +
+                    '<td>' + (sub.name || '-') + '</td>' +
+                    '<td>' + (sub.phone || '-') + '</td>' +
+                    '<td>' + (sub.room_type || '-') + '</td>' +
+                    '<td>' + (sub.area != null ? sub.area + ' м²' : '-') + '</td>' +
+                    '<td><span class="badge ' + statusClass + '">' + st + '</span></td>' +
+                    '<td><button type="button" class="btn-json" onclick="downloadSubmissionJson(' + sub.id + ')"><i class="fas fa-download"></i></button></td>' +
+                    '<td class="actions-cell"><select class="status-select" onchange="updateStatus(' + sub.id + ', this.value)">' +
+                        '<option value="pending" ' + (sub.status === 'pending' ? 'selected' : '') + '>На рассмотрении</option>' +
+                        '<option value="processing" ' + (sub.status === 'processing' ? 'selected' : '') + '>В обработке</option>' +
+                        '<option value="approved" ' + (sub.status === 'approved' ? 'selected' : '') + '>Одобрено</option>' +
+                        '<option value="rejected" ' + (sub.status === 'rejected' ? 'selected' : '') + '>Отклонено</option>' +
+                    '</select></td>';
+            });
+        }
+
+        function downloadSubmissionJson(id) { downloadAuthed('/api/admin/submissions/' + id + '/export-json', 'submission_' + id + '.json'); }
+
+        async function updateStatus(id, status) {
+            const r = await fetch('/api/admin/submissions/' + id + '/status', {
+                method: 'PUT', headers: adminHeaders(true), body: JSON.stringify({ status })
+            });
+            if (r.ok) {
+                const s = allSubmissions.find(x => x.id === id);
+                if (s) s.status = status;
+                filterSubmissions(); updateStats();
+            } else if (r.status === 401) { sessionStorage.removeItem('adminToken'); showApp(false); }
+        }
+
+        async function loadUsers() {
+            const tbody = document.getElementById('usersBody');
+            if (!tbody) return;
+            tbody.innerHTML = '<tr><td colspan="7">Загрузка…</td></tr>';
+            const search = document.getElementById('userSearch')?.value?.trim() || '';
+            const url = '/api/admin/users' + (search ? '?search=' + encodeURIComponent(search) : '');
+            try {
+                const r = await fetch(url, { headers: adminHeaders(false) });
+                if (!r.ok) throw new Error('fail');
+                const users = await r.json();
+                tbody.innerHTML = '';
+                users.forEach(u => {
+                    const tr = tbody.insertRow();
+                    tr.innerHTML =
+                        '<td>' + u.id + '</td>' +
+                        '<td>' + escapeHtml(u.username) + '</td>' +
+                        '<td>' + escapeHtml(u.email || '') + '</td>' +
+                        '<td>' + escapeHtml(u.phone || '—') + '</td>' +
+                        '<td><select class="role-select" data-id="' + u.id + '" onchange="changeRole(' + u.id + ', this.value)">' +
+                            '<option value="user" ' + (u.role === 'user' ? 'selected' : '') + '>Пользователь</option>' +
+                            '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Администратор</option>' +
+                        '</select></td>' +
+                        '<td><button type="button" class="btn-json" onclick="changePassword(' + u.id + ', \'' + escapeJs(u.username) + '\')" style="border-color:rgba(248,113,113,0.5);color:#f87171;"><i class="fas fa-key"></i> Сменить</button></td>' +
+                        '<td>' + (u.created_at ? new Date(u.created_at).toLocaleString('ru-RU') : '—') + '</td>';
+                });
+                if (users.length === 0) tbody.innerHTML = '<tr><td colspan="7">Нет пользователей</td></tr>';
+            } catch (x) { tbody.innerHTML = '<tr><td colspan="7">Ошибка загрузки</td></tr>'; }
+        }
+
+        async function changePassword(userId, username) {
+            const newPwd = prompt('Новый пароль для "' + username + '" (мин. 6 символов):');
+            if (!newPwd) return;
+            if (newPwd.length < 6) { alert('Минимум 6 символов'); return; }
+            try {
+                const r = await fetch('/api/admin/users/' + userId + '/password', {
+                    method: 'PUT', headers: adminHeaders(true), body: JSON.stringify({ new_password: newPwd })
+                });
+                const data = await r.json().catch(() => ({}));
+                alert(r.ok ? (data.message || 'Пароль изменён') : (data.detail || 'Ошибка'));
+            } catch (x) { alert('Ошибка соединения'); }
+        }
+
+        async function changeRole(userId, newRole) {
+            try {
+                const r = await fetch('/api/admin/users/' + userId + '/role', {
+                    method: 'PUT', headers: adminHeaders(true), body: JSON.stringify({ role: newRole })
+                });
+                if (!r.ok) { const d = await r.json().catch(() => ({})); alert(d.detail || 'Ошибка'); loadUsers(); }
+            } catch (x) { alert('Ошибка соединения'); loadUsers(); }
+        }
+
+        async function loadNotificationSettings() {
+            try {
+                const r = await fetch('/api/admin/notifications/settings', { headers: adminHeaders(false) });
+                if (!r.ok) return;
+                const data = await r.json();
+                const el = id => document.getElementById(id);
+                if (el('tgAdminIds')) el('tgAdminIds').value = data.tg_admin_ids || '';
+                if (el('tgBotToken')) el('tgBotToken').value = data.tg_bot_token || '';
+                if (el('tgBotStatus')) {
+                    if (data.tg_bot_configured && data.tg_admin_ids)
+                        el('tgBotStatus').innerHTML = '<span style="color:#22c55e;"><span class="status-dot green"></span>Бот настроен</span>';
+                    else if (data.tg_bot_configured)
+                        el('tgBotStatus').innerHTML = '<span style="color:#f59e0b;"><span class="status-dot yellow"></span>Токен есть, ID не указаны</span>';
+                    else
+                        el('tgBotStatus').innerHTML = '<span style="color:#94a3b8;"><span class="status-dot gray"></span>Не настроен</span>';
+                }
+                if (el('smtpHost')) el('smtpHost').value = data.smtp_host || '';
+                if (el('smtpPort')) el('smtpPort').value = data.smtp_port || '587';
+                if (el('smtpLogin')) el('smtpLogin').value = data.smtp_username || '';
+                if (el('smtpFromName')) el('smtpFromName').value = data.smtp_from_name || '';
+                if (el('smtpFromEmail')) el('smtpFromEmail').value = data.smtp_from_email || '';
+                if (el('smtpUseTls')) el('smtpUseTls').checked = data.smtp_use_tls !== false;
+            } catch (x) {}
+        }
+
+        async function saveTgAdminIds() {
+            const v = document.getElementById('tgAdminIds').value.trim();
+            const msg = document.getElementById('tgSaveMsg');
+            try {
+                const r = await fetch('/api/admin/notifications/tg-admin-ids', {
+                    method: 'PUT', headers: adminHeaders(true), body: JSON.stringify({ admin_ids: v })
+                });
+                const d = await r.json().catch(() => ({}));
+                msg.innerHTML = r.ok ? '<span style="color:#22c55e;">Сохранено</span>' : '<span style="color:#f87171;">' + (d.detail || 'Ошибка') + '</span>';
+                loadNotificationSettings();
+            } catch (x) { msg.innerHTML = '<span style="color:#f87171;">Ошибка</span>'; }
+            setTimeout(() => { if (msg) msg.innerHTML = ''; }, 3000);
+        }
+
+        async function saveTgToken() {
+            const v = document.getElementById('tgBotToken').value.trim();
+            const msg = document.getElementById('tgTokenMsg');
+            try {
+                const r = await fetch('/api/admin/notifications/tg-bot-token', {
+                    method: 'PUT', headers: adminHeaders(true), body: JSON.stringify({ bot_token: v })
+                });
+                const d = await r.json().catch(() => ({}));
+                msg.innerHTML = r.ok ? '<span style="color:#22c55e;">Токен сохранён</span>' : '<span style="color:#f87171;">' + (d.detail || 'Ошибка') + '</span>';
+                loadNotificationSettings();
+            } catch (x) { msg.innerHTML = '<span style="color:#f87171;">Ошибка</span>'; }
+            setTimeout(() => { if (msg) msg.innerHTML = ''; }, 3000);
+        }
+
+        async function saveSmtpSettings() {
+            const body = {
+                host: document.getElementById('smtpHost').value.trim(),
+                port: parseInt(document.getElementById('smtpPort').value) || 587,
+                username: document.getElementById('smtpLogin').value.trim(),
+                password: document.getElementById('smtpPassword').value,
+                from_name: document.getElementById('smtpFromName').value.trim(),
+                from_email: document.getElementById('smtpFromEmail').value.trim(),
+                use_tls: document.getElementById('smtpUseTls').checked
+            };
+            const msg = document.getElementById('smtpSaveMsg');
+            try {
+                const r = await fetch('/api/admin/notifications/smtp', {
+                    method: 'PUT', headers: adminHeaders(true), body: JSON.stringify(body)
+                });
+                const d = await r.json().catch(() => ({}));
+                msg.innerHTML = r.ok ? '<span style="color:#22c55e;">Сохранено</span>' : '<span style="color:#f87171;">' + (d.detail || 'Ошибка') + '</span>';
+            } catch (x) { msg.innerHTML = '<span style="color:#f87171;">Ошибка</span>'; }
+            setTimeout(() => { if (msg) msg.innerHTML = ''; }, 3000);
+        }
+
+        async function testSmtp() {
+            const email = prompt('Email для тестового письма:');
+            if (!email) return;
+            const msg = document.getElementById('smtpSaveMsg');
+            msg.innerHTML = '<span style="color:#3b82f6;">Отправка…</span>';
+            try {
+                const r = await fetch('/api/admin/notifications/smtp/test', {
+                    method: 'POST', headers: adminHeaders(true), body: JSON.stringify({ to_email: email })
+                });
+                const d = await r.json().catch(() => ({}));
+                msg.innerHTML = r.ok ? '<span style="color:#22c55e;">Письмо отправлено</span>' : '<span style="color:#f87171;">' + (d.detail || 'Ошибка') + '</span>';
+            } catch (x) { msg.innerHTML = '<span style="color:#f87171;">Ошибка</span>'; }
+            setTimeout(() => { if (msg) msg.innerHTML = ''; }, 5000);
+        }
+
+        function startPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(loadSubmissions, 30000);
+        }
+
+        if (getAdminToken()) {
+            showApp(true);
+            startPolling();
+            loadSubmissions();
+        } else {
+            showApp(false);
+        }
+    </script>
+</body>
+</html>

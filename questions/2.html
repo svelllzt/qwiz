@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoT Team | Вопрос 2 - Зоны помещения</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --background: #0a0a1a;
+            --background-dark: #050510;
+            --cyan: #00d4ff;
+            --cyan-glow: rgba(0, 212, 255, 0.4);
+            --blue: #0070f3;
+            --font-main: 'Montserrat', sans-serif;
+            --font-title: 'Orbitron', monospace;
+        }
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background) 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+        }
+        body.quiz-ready { opacity: 1; }
+        .bg-animation { position: fixed; inset: 0; z-index: 0; }
+        .cyber-grid {
+            position: absolute;
+            width: 200%; height: 200%;
+            top: -50%; left: -50%;
+            background-image:
+                linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 10s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); opacity: 0.3; }
+            50% { transform: translateY(-40px); opacity: 0.55; }
+        }
+        .quiz-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1040px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 0 60px rgba(0, 212, 255, 0.1);
+            animation: slideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(26px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .quiz-top { margin-bottom: 1.5rem; }
+        .step-pills {
+            display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-bottom: 1rem;
+        }
+        .step-pill {
+            width: 2.25rem; height: 2.25rem; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-title); font-size: 0.75rem; font-weight: 700;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            background: rgba(0, 0, 0, 0.35);
+            color: #94a3b8;
+            transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+        }
+        .step-pill.done { background: rgba(0, 212, 255, 0.15); color: var(--cyan); border-color: var(--cyan); }
+        .step-pill.current {
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: #fff; border-color: transparent;
+            box-shadow: 0 0 22px var(--cyan-glow);
+            transform: scale(1.08);
+        }
+        .progress-bar-wrap {
+            background: rgba(255, 255, 255, 0.08);
+            height: 10px; border-radius: 999px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            border-radius: 999px;
+            transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 14px var(--cyan-glow);
+        }
+        .progress-meta {
+            display: flex; justify-content: space-between; margin-top: 0.6rem;
+            font-family: var(--font-title); font-size: 0.78rem; color: #9ca3af;
+        }
+        .progress-pct { color: var(--cyan); font-weight: 700; text-shadow: 0 0 10px var(--cyan-glow); }
+        h2 {
+            font-size: 1.55rem; margin-bottom: 1.5rem; font-family: var(--font-title);
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+        .option {
+            position: relative;
+            border-radius: 1rem;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            animation: optIn 0.45s ease both;
+        }
+        .option:nth-child(1) { animation-delay: 0.04s; }
+        .option:nth-child(2) { animation-delay: 0.08s; }
+        .option:nth-child(3) { animation-delay: 0.12s; }
+        .option:nth-child(4) { animation-delay: 0.16s; }
+        .option:nth-child(5) { animation-delay: 0.2s; }
+        .option:nth-child(6) { animation-delay: 0.24s; }
+        .option:nth-child(7) { animation-delay: 0.28s; }
+        .option:nth-child(8) { animation-delay: 0.32s; }
+        .option:nth-child(9) { animation-delay: 0.36s; }
+        .option:nth-child(10) { animation-delay: 0.4s; }
+        @keyframes optIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .option:hover { transform: translateY(-4px); border-color: var(--cyan); box-shadow: 0 12px 28px rgba(0, 212, 255, 0.18); }
+        .option.selected {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 2px var(--cyan), 0 14px 32px rgba(0, 212, 255, 0.22);
+        }
+        .option-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; transition: transform 0.45s; }
+        .option:hover .option-img { transform: scale(1.05); }
+        .option-label {
+            padding: 0.55rem 0.4rem;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: linear-gradient(to top, rgba(10,10,26,0.95), rgba(10,10,26,0.7));
+        }
+        .option.selected .option-label {
+            background: linear-gradient(135deg, rgba(0,112,243,0.55), rgba(0,212,255,0.4));
+        }
+        .error-message { color: #ef4444; font-size: 0.8rem; margin-bottom: 1rem; text-align: center; min-height: 1.2em; }
+        .nav-buttons { display: flex; justify-content: space-between; gap: 1rem; }
+        button {
+            padding: 0.8rem 2rem; border: none; border-radius: 0.8rem;
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            font-family: var(--font-main); display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-next { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: white; }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 0 28px var(--cyan-glow); }
+        .btn-back { background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid rgba(0, 212, 255, 0.3); }
+        .btn-back:hover { background: rgba(255, 255, 255, 0.2); }
+        @media (max-width: 768px) {
+            .quiz-container { padding: 1.35rem; }
+            h2 { font-size: 1.2rem; }
+            .options { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="cyber-grid"></div>
+        <div class="floating-orb" style="top: 20%; left: 10%; width: 300px; height: 300px; background: radial-gradient(circle, var(--cyan-glow) 0%, transparent 70%);"></div>
+    </div>
+
+    <div class="quiz-container" id="mainBox" style="display:none;">
+        <div class="quiz-top" id="quizTop"></div>
+        <h2><i class="fas fa-map-marker-alt" style="margin-right:0.5rem;"></i> Какие зоны нужно включить в дизайн-проект?</h2>
+        <div class="options" id="options"></div>
+        <div id="error" class="error-message"></div>
+        <div class="nav-buttons">
+            <button type="button" class="btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> Назад</button>
+            <button type="button" class="btn-next" onclick="nextStep()">Далее <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL = 6, CURRENT = 2;
+        const FULL_ZONE = 'Полностью всё помещение';
+        const ZONES = [
+            { v: 'Кухня', img: '/static/pic/questions/2/kuhnya.jpg' },
+            { v: 'Гостиная', img: '/static/pic/questions/2/gostinaya.jpg' },
+            { v: 'Спальня', img: '/static/pic/questions/2/spalnya.jpg' },
+            { v: 'Детская', img: '/static/pic/questions/2/detskaya.jpg' },
+            { v: 'Санузел', img: '/static/pic/questions/2/santuzel.jpg' },
+            { v: 'Прихожая', img: '/static/pic/questions/2/prihozhaya.jpg' },
+            { v: 'Кабинет', img: '/static/pic/questions/2/kabinet.jpg' },
+            { v: 'Гардеробная', img: '/static/pic/questions/2/garderobnaya.jpg' },
+            { v: 'Балкон / лоджия', img: '/static/pic/questions/2/balkon.jpg' },
+            { v: 'Полностью всё помещение', img: '/static/pic/questions/2/vse.jpg' }
+        ];
+
+        function progressHtml() {
+            const pct = Math.round((CURRENT / TOTAL) * 100);
+            let pills = '';
+            for (let i = 1; i <= TOTAL; i++) {
+                let cls = 'step-pill';
+                if (i < CURRENT) cls += ' done';
+                if (i === CURRENT) cls += ' current';
+                pills += `<div class="${cls}">${i}</div>`;
+            }
+            return `
+                <div class="step-pills">${pills}</div>
+                <div class="progress-bar-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div class="progress-meta">
+                    <span><i class="fas fa-layer-group"></i> Вопрос ${CURRENT} из ${TOTAL}</span>
+                    <span class="progress-pct">${pct}%</span>
+                </div>`;
+        }
+
+        let selectedZones = JSON.parse(localStorage.getItem('zones') || '[]');
+
+        (async function auth() {
+            const t = localStorage.getItem('token');
+            if (!t) { window.location.href = '/'; return; }
+            try {
+                const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + t } });
+                if (!r.ok) { localStorage.removeItem('token'); window.location.href = '/'; return; }
+            } catch (e) { window.location.href = '/'; return; }
+            document.body.classList.add('quiz-ready');
+            document.getElementById('quizTop').innerHTML = progressHtml();
+            document.getElementById('mainBox').style.display = 'block';
+            const box = document.getElementById('options');
+            const fb = '/static/quiz-fallback.svg';
+            box.innerHTML = ZONES.map(z => `
+                <div class="option" data-value="${z.v}">
+                    <img class="option-img" src="${z.img}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${fb}'">
+                    <div class="option-label">${z.v}</div>
+                </div>`).join('');
+            function syncZoneClasses() {
+                document.querySelectorAll('.option').forEach(o => {
+                    o.classList.toggle('selected', selectedZones.includes(o.dataset.value));
+                });
+            }
+            document.querySelectorAll('.option').forEach(opt => {
+                if (selectedZones.includes(opt.dataset.value)) opt.classList.add('selected');
+                opt.addEventListener('click', () => {
+                    const value = opt.dataset.value;
+                    if (opt.classList.contains('selected')) {
+                        opt.classList.remove('selected');
+                        selectedZones = selectedZones.filter(z => z !== value);
+                    } else if (value === FULL_ZONE) {
+                        selectedZones = [FULL_ZONE];
+                    } else {
+                        if (selectedZones.includes(FULL_ZONE)) {
+                            selectedZones = [];
+                        }
+                        selectedZones.push(value);
+                    }
+                    syncZoneClasses();
+                    localStorage.setItem('zones', JSON.stringify(selectedZones));
+                    document.getElementById('error').textContent = '';
+                });
+            });
+        })();
+
+        function nextStep() {
+            if (selectedZones.length === 0) {
+                document.getElementById('error').textContent = 'Пожалуйста, выберите хотя бы одну зону';
+                return;
+            }
+            window.location.href = '/questions/3';
+        }
+        function goBack() { window.location.href = '/questions/1'; }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoT Team | Дизайн-проект интерьера</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #0a0a1a;
+            --background-dark: #050510;
+            --foreground: #ffffff;
+            --card: rgba(255, 255, 255, 0.05);
+            --border: rgba(0, 112, 243, 0.3);
+            --cyan: #00d4ff;
+            --cyan-glow: rgba(0, 212, 255, 0.4);
+            --blue: #0070f3;
+            --blue-glow: rgba(0, 112, 243, 0.3);
+            --purple: #a855f7;
+            --purple-glow: rgba(168, 85, 247, 0.3);
+            --pink: #ff6b9d;
+            --font-main: 'Montserrat', 'Inter', -apple-system, sans-serif;
+            --font-title: 'Orbitron', 'Rajdhani', monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background) 100%);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .cyber-grid {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 10s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.3; }
+            50% { transform: translateY(-40px) translateX(20px); opacity: 0.6; }
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+        }
+
+        .glass-hover:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 0 40px var(--cyan-glow);
+            transform: translateY(-2px);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            border: none;
+            color: white;
+            padding: 1.2rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: var(--font-main);
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px var(--cyan-glow);
+        }
+
+        .btn-auth {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: white;
+            padding: 0.6rem 1.3rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .btn-auth i {
+            font-size: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .btn-auth:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+        }
+
+        .btn-auth:hover i {
+            transform: translateX(3px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            font-family: var(--font-title);
+        }
+
+        @media (min-width: 768px) {
+            h1 { font-size: 5rem; }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff, var(--cyan), var(--blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: var(--font-title);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .features-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Portfolio Showcase */
+        .portfolio-showcase {
+            margin: 4rem 0;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .portfolio-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .portfolio-item {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            cursor: pointer;
+            aspect-ratio: 4/3;
+        }
+
+        .portfolio-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .portfolio-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-overlay h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .portfolio-overlay p {
+            font-size: 0.8rem;
+            color: var(--cyan);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .stats-section {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            font-family: var(--font-title);
+            color: var(--cyan);
+        }
+
+        /* Testimonials */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .testimonials-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .testimonial-author i {
+            font-size: 2rem;
+            color: var(--cyan);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(20, 20, 40, 0.95), rgba(10, 10, 30, 0.95));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 0 60px var(--cyan-glow);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            font-family: var(--font-title);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .modal-content h2 i {
+            color: var(--cyan);
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 0.75rem;
+            color: white;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            border: none;
+            color: white;
+            padding: 0.8rem;
+            border-radius: 0.75rem;
+            width: 100%;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .btn-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 0.75rem;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.4rem 1rem 0.4rem 1.2rem;
+            border-radius: 2rem;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .user-name {
+            color: var(--cyan);
+            font-weight: 500;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            padding: 0.3rem 0.8rem;
+            border-radius: 1.5rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.4);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mb-12 { margin-bottom: 3rem; }
+        .mt-8 { margin-top: 2rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-bottom: 0.8rem;
+            text-align: center;
+        }
+
+        /* Logo styles */
+        .logo {
+            display: flex;
+            align-items: baseline;
+            gap: 0.3rem;
+        }
+        
+        .logo-main {
+            font-size: 1.3rem;
+            font-weight: 800;
+            font-family: var(--font-title);
+            color: var(--cyan);
+            letter-spacing: 2px;
+        }
+        
+        .logo-sub {
+            font-size: 0.7rem;
+            color: #6b7280;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.15); }
+            50% { box-shadow: 0 0 36px rgba(0, 212, 255, 0.28); }
+        }
+        .hero-animate {
+            animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .hero-animate-delay { animation-delay: 0.12s; }
+        .btn-primary {
+            animation: fadeUp 0.65s ease 0.2s both, glowPulse 4s ease-in-out 1s infinite;
+        }
+        .feature-card {
+            animation: fadeUp 0.55s ease both;
+        }
+        .feature-card:nth-child(1) { animation-delay: 0.05s; }
+        .feature-card:nth-child(2) { animation-delay: 0.12s; }
+        .feature-card:nth-child(3) { animation-delay: 0.19s; }
+        .stat-card {
+            animation: fadeUp 0.5s ease both;
+        }
+        .stat-card:nth-child(1) { animation-delay: 0.02s; }
+        .stat-card:nth-child(2) { animation-delay: 0.08s; }
+        .stat-card:nth-child(3) { animation-delay: 0.14s; }
+        .stat-card:nth-child(4) { animation-delay: 0.2s; }
+        .portfolio-item {
+            animation: fadeUp 0.55s ease both;
+        }
+        .portfolio-item:nth-child(1) { animation-delay: 0.05s; }
+        .portfolio-item:nth-child(2) { animation-delay: 0.12s; }
+        .portfolio-item:nth-child(3) { animation-delay: 0.18s; }
+        .modal {
+            animation: fadeIn 0.35s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-cabinet {
+            background: rgba(0, 212, 255, 0.12);
+            border: 1px solid rgba(0, 212, 255, 0.45);
+            color: var(--cyan);
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: var(--font-main);
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn-cabinet:hover {
+            background: rgba(0, 212, 255, 0.22);
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px var(--cyan-glow);
+        }
+        .modal-switch {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.88rem;
+            color: #9ca3af;
+        }
+        .modal-switch button {
+            background: none;
+            border: none;
+            color: var(--cyan);
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: underline;
+            font-family: inherit;
+            font-size: inherit;
+        }
+        .modal-switch button:hover {
+            color: #7ee8ff;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .btn-auth {
+                padding: 0.4rem 1rem;
+                font-size: 0.8rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .logo-main {
+                font-size: 1rem;
+            }
+            .logo-sub {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="cyber-grid"></div>
+        <div class="floating-orb" style="top: 20%; left: 10%; width: 300px; height: 300px; background: radial-gradient(circle, var(--cyan-glow) 0%, transparent 70%); animation-duration: 12s;"></div>
+        <div class="floating-orb" style="bottom: 20%; right: 10%; width: 400px; height: 400px; background: radial-gradient(circle, var(--purple-glow) 0%, transparent 70%); animation-duration: 15s; animation-delay: 2s;"></div>
+        <div class="floating-orb" style="top: 50%; left: 50%; width: 250px; height: 250px; background: radial-gradient(circle, var(--blue-glow) 0%, transparent 70%); animation-duration: 10s; animation-delay: 4s;"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-12">
+            <div class="glass glass-hover" style="padding: 0.6rem 1.2rem; border-radius: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-tank" style="font-size: 24px; color: var(--cyan);"></i>
+                <div class="logo">
+                    <span class="logo-main">WOT</span>
+                    <span class="logo-sub">Team</span>
+                </div>
+            </div>
+            <div id="authButtons"></div>
+        </div>
+
+        <!-- Hero Section -->
+        <div class="text-center mb-12 hero-animate">
+            <div class="glass hero-animate hero-animate-delay" style="display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.5rem 1.2rem; border-radius: 999px; margin-bottom: 1.8rem;">
+                <i class="fas fa-gem" style="color: var(--cyan); font-size: 14px;"></i>
+                <span style="color: #60a5fa; font-size: 0.8rem; font-weight: 500; letter-spacing: 1px;">ПРЕМИУМ ДИЗАЙН ИНТЕРЬЕРА</span>
+            </div>
+            <h1 class="hero-animate" style="animation-delay: 0.08s;">
+                Воплотим ваши<br>
+                <span class="gradient-text">дизайнерские мечты</span><br>
+                в реальность
+            </h1>
+            <p class="hero-animate" style="color: #9ca3af; font-size: 1.1rem; margin-top: 1.5rem; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; animation-delay: 0.16s;">
+                Профессиональная разработка дизайн-проекта с 3D визуализацией, 
+                подбором материалов и полным сопровождением
+            </p>
+        </div>
+
+        <!-- CTA Button - теперь требует авторизацию -->
+        <button class="btn-primary" onclick="startQuiz()">
+            <i class="fas fa-rocket"></i>
+            Создать дизайн-проект
+            <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <!-- Features -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-drafting-compass"></i>
+                </div>
+                <h3>Индивидуальный проект</h3>
+                <p style="color: #9ca3af; font-size: 0.9rem;">Уникальный дизайн, созданный специально под ваши потребности и образ жизни</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <h3>3D визуализация</h3>
+                <p style="color: #9ca3af; font-size: 0.9rem;">Полное 3D-моделирование с реалистичной визуализацией каждого помещения</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h3>Точная смета</h3>
+                <p style="color: #9ca3af; font-size: 0.9rem;">Прозрачный расчет бюджета без скрытых платежей и неожиданных расходов</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-number">500+</div>
+                <div style="color: #9ca3af; font-size: 0.8rem;">Реализованных проектов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">98%</div>
+                <div style="color: #9ca3af; font-size: 0.8rem;">Довольных клиентов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24ч</div>
+                <div style="color: #9ca3af; font-size: 0.8rem;">Средний ответ</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">15+</div>
+                <div style="color: #9ca3af; font-size: 0.8rem;">Лет опыта</div>
+            </div>
+        </div>
+
+        <!-- Portfolio Showcase -->
+        <div class="portfolio-showcase">
+            <h2 class="section-title">
+                <i class="fas fa-images" style="color: var(--cyan); margin-right: 0.5rem;"></i>
+                Наши работы
+            </h2>
+            <div class="portfolio-grid">
+                <div class="portfolio-item">
+                    <img src="static/pic/main/1.jpg" alt="Интерьер гостиной">
+                    <div class="portfolio-overlay">
+                        <div>
+                            <h4>Современная гостиная</h4>
+                            <p>Минимализм / 85 м²</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item">
+                    <img src="static/pic/main/2.jpg" alt="Интерьер спальни">
+                    <div class="portfolio-overlay">
+                        <div>
+                            <h4>Уютная спальня</h4>
+                            <p>Скандинавский стиль / 32 м²</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item">
+                    <img src="static/pic/main/3.jpg" alt="Интерьер кухни">
+                    <div class="portfolio-overlay">
+                        <div>
+                            <h4>Современная кухня</h4>
+                            <p>Лофт / 28 м²</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-text">
+                    <i class="fas fa-quote-left" style="color: var(--cyan); margin-right: 0.5rem;"></i>
+                    Очень довольна работой команды! Дизайн-проект превзошел все ожидания, 
+                    а 3D визуализация помогла точно представить будущий интерьер.
+                </div>
+                <div class="testimonial-author">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <div style="font-weight: 600;">Анна Соколова</div>
+                        <div style="font-size: 0.7rem; color: #9ca3af;">Владелец квартиры</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-text">
+                    <i class="fas fa-quote-left" style="color: var(--cyan); margin-right: 0.5rem;"></i>
+                    Профессиональный подход, четкое соблюдение сроков и бюджета. 
+                    Рекомендую всем, кто ценит качество!
+                </div>
+                <div class="testimonial-author">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <div style="font-weight: 600;">Михаил Волков</div>
+                        <div style="font-size: 0.7rem; color: #9ca3af;">Владелец дома</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8">
+            <div class="glass" style="padding: 1rem 2rem; border-radius: 1rem; display: inline-flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; justify-content: center;">
+                <span><i class="fas fa-check-circle" style="color: var(--cyan);"></i> Бесплатная консультация</span>
+                <span><i class="fas fa-clock" style="color: var(--cyan);"></i> Ответ за 24 часа</span>
+                <span><i class="fas fa-lock" style="color: var(--cyan);"></i> Гарантия конфиденциальности</span>
+            </div>
+            <p style="color: #6b7280; font-size: 0.7rem; margin-top: 2rem;">
+                © 2026 World of Tanks Team.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let currentModal = null;
+
+        function startQuiz() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                window.location.href = '/questions/1';
+            } else {
+                showLoginModal(true);
+            }
+        }
+
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const response = await fetch('/api/me', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.ok) {
+                        const user = await response.json();
+                        document.getElementById('authButtons').innerHTML = `
+                            <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;justify-content:flex-end;">
+                                <a href="/profile" class="btn-cabinet"><i class="fas fa-id-card"></i> Личный кабинет</a>
+                                <div class="user-info">
+                                    <i class="fas fa-user-astronaut" style="color: var(--cyan);"></i>
+                                    <span class="user-name">${user.username}</span>
+                                    <button class="btn-logout" onclick="logout()">
+                                        <i class="fas fa-sign-out-alt"></i> Выйти
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        return;
+                    }
+                } catch(e) {}
+            }
+            document.getElementById('authButtons').innerHTML = `
+                <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: flex-end;">
+                    <button class="btn-auth" onclick="showLoginModal()">
+                        <i class="fas fa-sign-in-alt"></i> Вход
+                    </button>
+                    <button class="btn-auth" onclick="showRegisterModal()">
+                        <i class="fas fa-user-plus"></i> Регистрация
+                    </button>
+                </div>
+            `;
+        }
+
+        function showLoginModal(fromQuiz) {
+            if (currentModal) currentModal.remove();
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            const hint = fromQuiz ? '<p style="text-align:center;color:#94a3b8;font-size:0.88rem;margin-bottom:1rem;">Чтобы пройти опрос, войдите или зарегистрируйтесь</p>' : '';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2><i class="fas fa-key"></i> Вход в аккаунт</h2>
+                    ${hint}
+                    <div id="loginError" class="error-message"></div>
+                    <input type="text" id="loginUsername" placeholder="Имя пользователя">
+                    <input type="password" id="loginPassword" placeholder="Пароль">
+                    <button class="btn-submit" onclick="login()">
+                        <i class="fas fa-arrow-right"></i> Войти
+                    </button>
+                    <div class="modal-switch">Нет аккаунта? <button type="button" onclick="closeModal(); showRegisterModal();">Зарегистрироваться</button></div>
+                    <button class="btn-close" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Закрыть
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            currentModal = modal;
+        }
+
+        function showRegisterModal() {
+            if (currentModal) currentModal.remove();
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2><i class="fas fa-user-astronaut"></i> Регистрация</h2>
+                    <div id="registerError" class="error-message"></div>
+                    <input type="text" id="regUsername" placeholder="Имя пользователя (мин. 3 символа)">
+                    <input type="email" id="regEmail" placeholder="Email">
+                    <input type="tel" id="regPhone" placeholder="Телефон (необязательно)">
+                    <input type="password" id="regPassword" placeholder="Пароль (мин. 6 символов)">
+                    <button class="btn-submit" onclick="register()">
+                        <i class="fas fa-check"></i> Зарегистрироваться
+                    </button>
+                    <div class="modal-switch">Уже есть аккаунт? <button type="button" onclick="closeModal(); showLoginModal();">Войти</button></div>
+                    <button class="btn-close" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Закрыть
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            currentModal = modal;
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorDiv.textContent = 'Заполните все поля';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok && data.success) {
+                    localStorage.setItem('token', data.token);
+                    closeModal();
+                    // Если админ — redirect в админку, иначе на квиз
+                    if (data.user && data.user.role === 'admin') {
+                        window.location.href = '/admin';
+                    } else {
+                        window.location.href = '/questions/1';
+                    }
+                } else {
+                    let msg = 'Ошибка входа';
+                    if (typeof data.detail === 'string') {
+                        msg = data.detail;
+                    } else if (Array.isArray(data.detail)) {
+                        msg = data.detail.map(e => e.msg || e.message).join('; ');
+                    } else if (data.detail && typeof data.detail === 'object') {
+                        msg = data.detail.msg || data.detail.message || JSON.stringify(data.detail);
+                    }
+                    errorDiv.textContent = msg;
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Ошибка соединения с сервером';
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const password = document.getElementById('regPassword').value;
+            const errorDiv = document.getElementById('registerError');
+
+            if (!username || !email || !password) {
+                errorDiv.textContent = 'Заполните все обязательные поля';
+                return;
+            }
+
+            if (username.length < 3) {
+                errorDiv.textContent = 'Имя пользователя должно содержать минимум 3 символа';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorDiv.textContent = 'Пароль должен содержать минимум 6 символов';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, phone, password })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok && data.success) {
+                    localStorage.setItem('token', data.token);
+                    closeModal();
+                    // ✅ После регистрации переходим на квиз
+                    window.location.href = '/questions/1';
+                } else {
+                    // Обрабатываем разные форматы ошибок от FastAPI
+                    let msg = 'Ошибка регистрации';
+                    if (typeof data.detail === 'string') {
+                        msg = data.detail;
+                    } else if (Array.isArray(data.detail)) {
+                        // FastAPI validation errors: [{loc, msg, type}]
+                        msg = data.detail.map(e => e.msg || e.message).join('; ');
+                    } else if (data.detail && typeof data.detail === 'object') {
+                        msg = data.detail.msg || data.detail.message || JSON.stringify(data.detail);
+                    }
+                    errorDiv.textContent = msg;
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Ошибка соединения с сервером';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            // Очищаем данные квиза при выходе
+            localStorage.removeItem('room_type');
+            localStorage.removeItem('zones');
+            localStorage.removeItem('area');
+            localStorage.removeItem('style');
+            localStorage.removeItem('budget');
+            localStorage.removeItem('quiz_name');
+            localStorage.removeItem('quiz_phone');
+            localStorage.removeItem('quiz_email');
+            localStorage.removeItem('quiz_comment');
+            location.reload();
+        }
+
+        function closeModal() {
+            if (currentModal) {
+                currentModal.remove();
+                currentModal = null;
+            }
+        }
+
+        // Create stars
+        function createStars() {
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 2 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                document.querySelector('.bg-animation').appendChild(star);
+            }
+        }
+
+        createStars();
+        checkAuth();
+    </script>
+</body>
+</html>

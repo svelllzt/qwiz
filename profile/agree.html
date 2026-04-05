@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пользовательское соглашение и согласие на обработку данных | WoT Team</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0a0a1a;
+            --bg2: #050510;
+            --cyan: #00d4ff;
+            --blue: #0070f3;
+            --font: 'Montserrat', sans-serif;
+            --title: 'Orbitron', monospace;
+        }
+        body {
+            font-family: var(--font);
+            background: linear-gradient(135deg, var(--bg2) 0%, var(--bg) 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            line-height: 1.65;
+        }
+        .wrap {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            transition: transform 0.25s ease, opacity 0.25s;
+        }
+        .back:hover { transform: translateX(-4px); opacity: 0.9; }
+        h1 {
+            font-family: var(--title);
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .updated { color: #94a3b8; font-size: 0.85rem; margin-bottom: 2rem; }
+        h2 {
+            font-family: var(--title);
+            font-size: 1.1rem;
+            color: var(--cyan);
+            margin: 2rem 0 0.75rem;
+        }
+        p, li { color: #cbd5e1; margin-bottom: 0.75rem; font-size: 0.95rem; }
+        ul { padding-left: 1.25rem; margin-bottom: 1rem; }
+        .card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <a href="/" class="back"><i class="fas fa-arrow-left"></i> На главную</a>
+        <h1><i class="fas fa-file-contract" style="color: var(--cyan); margin-right: 0.5rem;"></i> Пользовательское соглашение</h1>
+        <p class="updated">Документ описывает условия использования сервиса и обработку персональных данных.</p>
+
+        <div class="card">
+            <h2>1. Общие положения</h2>
+            <p>Настоящее соглашение регулирует отношения между вами и сервисом WoT Team при заполнении анкеты на разработку дизайн-проекта интерьера. Используя сайт и отправляя заявку, вы подтверждаете, что ознакомились с условиями.</p>
+
+            <h2>2. Персональные данные</h2>
+            <p>Мы обрабатываем указанные вами данные (имя, телефон, адрес электронной почты, комментарии к заявке, ответы в анкете) исключительно для:</p>
+            <ul>
+                <li>связи с вами по заявке;</li>
+                <li>подготовки коммерческого предложения и дизайн-проекта;</li>
+                <li>учёта обращений и улучшения сервиса.</li>
+            </ul>
+            <p>Обработка осуществляется с вашего согласия, отмеченного при отправке формы. Вы вправе отозвать согласие, обратившись к нам по контактам, указанным при обратной связи.</p>
+
+            <h2>3. Передача третьим лицам</h2>
+            <p>Данные не передаются третьим лицам, за исключением случаев, предусмотренных законодательством Российской Федерации, либо если это необходимо для исполнения договора с вашего отдельного согласия (например, привлечение подрядчиков для замеров).</p>
+
+            <h2>4. Хранение и безопасность</h2>
+            <p>Мы применяем организационные и технические меры для защиты информации от несанкционированного доступа. Срок хранения данных определяется целями обработки и требованиями закона.</p>
+
+            <h2>5. Файлы cookie и аналитика</h2>
+            <p>Сайт может использовать технические cookie и параметры URL (UTM) для понимания эффективности рекламы. Вы можете ограничить cookie в настройках браузера.</p>
+
+            <h2>6. Изменения</h2>
+            <p>Мы можем обновлять текст соглашения; актуальная версия всегда доступна по адресу <strong style="color: var(--cyan);">/agree</strong>. Продолжение использования сервиса после изменений означает согласие с новой редакцией, если иное не предусмотрено законом.</p>
+
+            <h2>7. Контакты</h2>
+            <p>По вопросам обработки персональных данных и реализации ваших прав обращайтесь через контактные данные, указанные на главной странице сервиса.</p>
+        </div>
+    </div>
+</body>
+</html>

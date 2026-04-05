@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoT Team | Вопрос 6 - Контактные данные</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --background: #0a0a1a;
+            --background-dark: #050510;
+            --cyan: #00d4ff;
+            --cyan-glow: rgba(0, 212, 255, 0.4);
+            --blue: #0070f3;
+            --font-main: 'Montserrat', sans-serif;
+            --font-title: 'Orbitron', monospace;
+        }
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background) 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+        }
+        body.quiz-ready { opacity: 1; }
+        .bg-animation { position: fixed; inset: 0; z-index: 0; }
+        .cyber-grid {
+            position: absolute;
+            width: 200%; height: 200%;
+            top: -50%; left: -50%;
+            background-image:
+                linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 10s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); opacity: 0.3; }
+            50% { transform: translateY(-40px); opacity: 0.55; }
+        }
+        .quiz-container {
+            position: relative;
+            z-index: 10;
+            max-width: 620px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            animation: slideUp 0.55s ease;
+            display: none;
+        }
+        body.quiz-ready .quiz-container { display: block; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(22px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .quiz-top { margin-bottom: 1.5rem; }
+        .step-pills {
+            display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-bottom: 1rem;
+        }
+        .step-pill {
+            width: 2.25rem; height: 2.25rem; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-title); font-size: 0.75rem; font-weight: 700;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            background: rgba(0, 0, 0, 0.35);
+            color: #94a3b8;
+            transition: transform 0.35s, box-shadow 0.35s;
+        }
+        .step-pill.done { background: rgba(0, 212, 255, 0.15); color: var(--cyan); border-color: var(--cyan); }
+        .step-pill.current {
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: #fff; border-color: transparent;
+            box-shadow: 0 0 22px var(--cyan-glow);
+            transform: scale(1.08);
+        }
+        .progress-bar-wrap {
+            background: rgba(255, 255, 255, 0.08);
+            height: 10px; border-radius: 999px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            border-radius: 999px;
+            transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 14px var(--cyan-glow);
+        }
+        .progress-meta {
+            display: flex; justify-content: space-between; margin-top: 0.6rem;
+            font-family: var(--font-title); font-size: 0.78rem; color: #9ca3af;
+        }
+        .progress-pct { color: var(--cyan); font-weight: 700; }
+        h2 {
+            font-size: 1.45rem; margin-bottom: 1.5rem; font-family: var(--font-title);
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .form-group { margin-bottom: 1.35rem; animation: fadeIn 0.5s ease both; }
+        .form-group:nth-child(1) { animation-delay: 0.05s; }
+        .form-group:nth-child(2) { animation-delay: 0.1s; }
+        .form-group:nth-child(3) { animation-delay: 0.15s; }
+        .form-group:nth-child(4) { animation-delay: 0.2s; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        label {
+            display: block; margin-bottom: 0.5rem; font-weight: 500;
+            color: #cbd5e1; font-size: 0.9rem;
+        }
+        label i { color: var(--cyan); margin-right: 0.5rem; }
+        input, textarea {
+            width: 100%; padding: 0.8rem 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 0.8rem;
+            color: white; font-family: inherit; font-size: 0.95rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px var(--cyan-glow);
+        }
+        .checkbox-group {
+            display: flex; align-items: flex-start; gap: 0.85rem;
+            margin: 1.5rem 0;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px; height: 20px; margin-top: 3px;
+            cursor: pointer; flex-shrink: 0;
+        }
+        .checkbox-group label {
+            margin: 0; cursor: pointer; line-height: 1.5;
+        }
+        .consent-link {
+            color: var(--cyan);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-weight: 600;
+            transition: color 0.25s, text-shadow 0.25s;
+        }
+        .consent-link:hover {
+            color: #7ee8ff;
+            text-shadow: 0 0 12px var(--cyan-glow);
+        }
+        .error-message { color: #ef4444; font-size: 0.75rem; margin-top: 0.3rem; }
+        .nav-buttons {
+            display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem;
+        }
+        button {
+            padding: 0.9rem 1.5rem; border: none; border-radius: 0.8rem;
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            font-family: var(--font-main); display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: white; flex: 2;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.25);
+        }
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px var(--cyan-glow);
+        }
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            color: white; border: 1px solid rgba(0, 212, 255, 0.3); flex: 1;
+        }
+        .btn-back:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .loading {
+            display: inline-block; width: 18px; height: 18px;
+            border: 2px solid white; border-top-color: transparent;
+            border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .required-star { color: #ef4444; margin-left: 0.2rem; }
+        @media (max-width: 768px) {
+            .quiz-container { padding: 1.35rem; }
+            h2 { font-size: 1.2rem; }
+            .nav-buttons { flex-direction: column; }
+            .btn-submit, .btn-back { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="cyber-grid"></div>
+        <div class="floating-orb" style="top: 20%; left: 10%; width: 300px; height: 300px; background: radial-gradient(circle, var(--cyan-glow) 0%, transparent 70%);"></div>
+        <div class="floating-orb" style="bottom: 20%; right: 10%; width: 250px; height: 250px; background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%); animation-delay: 2s;"></div>
+    </div>
+
+    <div class="quiz-container" id="quizBox">
+        <div class="quiz-top" id="quizTop"></div>
+        <h2><i class="fas fa-phone-alt" style="margin-right:0.5rem;"></i> Оставьте контакты, и мы свяжемся с вами</h2>
+
+        <div class="form-group">
+            <label><i class="fas fa-user"></i> Ваше имя</label>
+            <input type="text" id="name" placeholder="Иван" autocomplete="name">
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-phone"></i> Телефон <span class="required-star">*</span></label>
+            <input type="tel" id="phone" placeholder="+7 900 000-00-00" autocomplete="tel">
+            <div id="phoneError" class="error-message"></div>
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="email" placeholder="example@mail.ru" autocomplete="email">
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-comment"></i> Комментарий</label>
+            <textarea id="comment" rows="3" placeholder="Дополнительные пожелания..."></textarea>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="consent">
+            <label for="consent">
+                Я соглашаюсь на
+                <a class="consent-link" href="http://localhost:1488/agree" target="_blank" rel="noopener noreferrer">обработку персональных данных и условия пользовательского соглашения</a>
+                <span class="required-star">*</span>
+            </label>
+        </div>
+        <div id="consentError" class="error-message"></div>
+
+        <div class="nav-buttons">
+            <button type="button" class="btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> Назад</button>
+            <button type="button" class="btn-submit" id="submitBtn" onclick="submitForm()">
+                <i class="fas fa-paper-plane"></i> Отправить заявку
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL = 6, CURRENT = 6;
+
+        function progressHtml() {
+            const pct = Math.round((CURRENT / TOTAL) * 100);
+            let pills = '';
+            for (let i = 1; i <= TOTAL; i++) {
+                let cls = 'step-pill';
+                if (i < CURRENT) cls += ' done';
+                if (i === CURRENT) cls += ' current';
+                pills += `<div class="${cls}">${i}</div>`;
+            }
+            return `
+                <div class="step-pills">${pills}</div>
+                <div class="progress-bar-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div class="progress-meta">
+                    <span><i class="fas fa-layer-group"></i> Вопрос ${CURRENT} из ${TOTAL} — финал</span>
+                    <span class="progress-pct">${pct}%</span>
+                </div>`;
+        }
+
+        (async function init() {
+            const t = localStorage.getItem('token');
+            if (!t) { window.location.href = '/'; return; }
+            try {
+                const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + t } });
+                if (!r.ok) { localStorage.removeItem('token'); window.location.href = '/'; return; }
+            } catch (e) { window.location.href = '/'; return; }
+            document.getElementById('quizTop').innerHTML = progressHtml();
+            document.body.classList.add('quiz-ready');
+        })();
+
+        document.getElementById('name').value = localStorage.getItem('quiz_name') || '';
+        document.getElementById('phone').value = localStorage.getItem('quiz_phone') || '';
+        document.getElementById('email').value = localStorage.getItem('quiz_email') || '';
+        document.getElementById('comment').value = localStorage.getItem('quiz_comment') || '';
+
+        document.getElementById('name').addEventListener('input', (e) => localStorage.setItem('quiz_name', e.target.value));
+        document.getElementById('phone').addEventListener('input', (e) => localStorage.setItem('quiz_phone', e.target.value));
+        document.getElementById('email').addEventListener('input', (e) => localStorage.setItem('quiz_email', e.target.value));
+        document.getElementById('comment').addEventListener('input', (e) => localStorage.setItem('quiz_comment', e.target.value));
+
+        async function submitForm() {
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const comment = document.getElementById('comment').value;
+            const consent = document.getElementById('consent').checked;
+
+            let isValid = true;
+            const phoneDigits = phone.replace(/\D/g, '');
+            if (phoneDigits.length < 10) {
+                document.getElementById('phoneError').textContent = 'Введите корректный телефон (минимум 10 цифр)';
+                isValid = false;
+            } else {
+                document.getElementById('phoneError').textContent = '';
+            }
+            if (!consent) {
+                document.getElementById('consentError').textContent = 'Необходимо согласие на обработку данных';
+                isValid = false;
+            } else {
+                document.getElementById('consentError').textContent = '';
+            }
+            if (!isValid) return;
+
+            const roomType = localStorage.getItem('room_type');
+            let zones = [];
+            try { zones = JSON.parse(localStorage.getItem('zones') || '[]'); } catch (e) { zones = []; }
+            let area = parseInt(localStorage.getItem('area'), 10);
+            if (isNaN(area)) area = 60;
+            area = Math.min(300, Math.max(20, area));
+            const style = localStorage.getItem('style');
+            const budget = localStorage.getItem('budget');
+            const token = localStorage.getItem('token');
+
+            const submissionData = {
+                room_type: roomType || null,
+                zones: zones,
+                area: area,
+                style: style || null,
+                budget: budget || null,
+                name: name || null,
+                phone: phone,
+                email: email || null,
+                comment: comment || null,
+                page_url: window.location.href,
+                utm_source: new URLSearchParams(window.location.search).get('utm_source') || '',
+                utm_medium: new URLSearchParams(window.location.search).get('utm_medium') || '',
+                utm_campaign: new URLSearchParams(window.location.search).get('utm_campaign') || '',
+                utm_term: new URLSearchParams(window.location.search).get('utm_term') || '',
+                utm_content: new URLSearchParams(window.location.search).get('utm_content') || '',
+                timestamp: new Date().toISOString(),
+                consent: consent
+            };
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span> Отправка...';
+
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                if (token) headers['Authorization'] = 'Bearer ' + token;
+
+                const response = await fetch('/api/submit-quiz', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(submissionData)
+                });
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Отправлено!';
+                    submitBtn.style.background = '#22c55e';
+                    localStorage.removeItem('room_type');
+                    localStorage.removeItem('zones');
+                    localStorage.removeItem('area');
+                    localStorage.removeItem('style');
+                    localStorage.removeItem('budget');
+                    localStorage.removeItem('quiz_name');
+                    localStorage.removeItem('quiz_phone');
+                    localStorage.removeItem('quiz_email');
+                    localStorage.removeItem('quiz_comment');
+                    setTimeout(() => {
+                        alert('Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.');
+                        window.location.href = '/profile';
+                    }, 800);
+                } else {
+                    throw new Error(result.detail || result.message || 'Ошибка отправки');
+                }
+            } catch (error) {
+                alert('Не удалось отправить заявку. Попробуйте ещё раз.\n\n' + error.message);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        function goBack() { window.location.href = '/questions/5'; }
+    </script>
+</body>
+</html>
